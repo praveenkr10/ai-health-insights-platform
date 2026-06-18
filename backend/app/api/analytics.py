@@ -10,7 +10,7 @@ from app.models.food import FoodLog
 from app.models.lifestyle import LifestyleLog
 from app.models.medication import MedicationLog
 from app.models.activity import ActivityLog
-from app.schemas.analytics import AnalyticsSummary
+from app.schemas.analytics import AnalyticsSummary, SymptomFrequencyItem
 from app.api.users import get_current_user
 
 router = APIRouter(
@@ -104,3 +104,32 @@ def get_analytics_summary(
         most_recent_symptom=most_recent_symptom_log.symptom_name if most_recent_symptom_log else None,
         most_recent_symptom_severity=most_recent_symptom_log.severity if most_recent_symptom_log else None
     )
+
+
+@router.get("/symptom-frequency", response_model=list[SymptomFrequencyItem])
+def get_symptom_frequency(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    results = (
+        db.query(
+            SymptomLog.symptom_name.label("symptom_name"),
+            func.count(SymptomLog.id).label("count"),
+            func.avg(SymptomLog.severity).label("average_severity"),
+            func.max(SymptomLog.timestamp).label("latest_timestamp")
+        )
+        .filter(SymptomLog.user_id == current_user.id)
+        .group_by(SymptomLog.symptom_name)
+        .order_by(func.count(SymptomLog.id).desc())
+        .all()
+    )
+
+    return [
+        SymptomFrequencyItem(
+            symptom_name=row.symptom_name,
+            count=row.count,
+            average_severity=round(row.average_severity, 2) if row.average_severity else None,
+            latest_timestamp=row.latest_timestamp
+        )
+        for row in results
+    ]

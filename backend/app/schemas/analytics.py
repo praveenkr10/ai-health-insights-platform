@@ -1,4 +1,6 @@
+from datetime import datetime
 from typing import Optional
+
 from pydantic import BaseModel
 
 
@@ -16,3 +18,10 @@ class AnalyticsSummary(BaseModel):
 
     most_recent_symptom: Optional[str]
     most_recent_symptom_severity: Optional[int]
+
+
+class SymptomFrequencyItem(BaseModel):
+    symptom_name: str
+    count: int
+    average_severity: Optional[float]
+    latest_timestamp: Optional[datetime]
