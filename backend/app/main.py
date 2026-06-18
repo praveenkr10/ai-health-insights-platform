@@ -1,8 +1,15 @@
 from fastapi import FastAPI
 
 from app.db.database import Base, engine
-from app.models import user, symptom, sleep, food, lifestyle
-from app.api import users, symptoms, sleep as sleep_api, food as food_api, lifestyle as lifestyle_api
+from app.models import user, symptom, sleep, food, lifestyle, medication
+from app.api import (
+    users,
+    symptoms,
+    sleep as sleep_api,
+    food as food_api,
+    lifestyle as lifestyle_api,
+    medication as medication_api
+)
 
 Base.metadata.create_all(bind=engine)
 
@@ -17,6 +24,7 @@ app.include_router(symptoms.router)
 app.include_router(sleep_api.router)
 app.include_router(food_api.router)
 app.include_router(lifestyle_api.router)
+app.include_router(medication_api.router)
 
 
 @app.get("/")
