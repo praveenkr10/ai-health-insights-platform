@@ -1,0 +1,18 @@
+from typing import Optional
+from pydantic import BaseModel
+
+
+class AnalyticsSummary(BaseModel):
+    total_symptom_logs: int
+    total_sleep_logs: int
+    total_food_logs: int
+    total_lifestyle_logs: int
+    total_medication_logs: int
+    total_activity_logs: int
+
+    average_sleep_hours: Optional[float]
+    average_stress_level: Optional[float]
+    average_screen_time_hours: Optional[float]
+
+    most_recent_symptom: Optional[str]
+    most_recent_symptom_severity: Optional[int]
