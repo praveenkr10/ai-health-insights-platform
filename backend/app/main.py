@@ -1,8 +1,8 @@
 from fastapi import FastAPI
 
 from app.db.database import Base, engine
-from app.models import user
-from app.api import users
+from app.models import user, symptom
+from app.api import users, symptoms
 
 Base.metadata.create_all(bind=engine)
 
@@ -13,6 +13,7 @@ app = FastAPI(
 )
 
 app.include_router(users.router)
+app.include_router(symptoms.router)
 
 
 @app.get("/")
