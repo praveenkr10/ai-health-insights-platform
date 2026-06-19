@@ -5,11 +5,13 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.api.users import get_current_user
 from app.ml.predict import predict_symptom_risk
 from app.ml.feature_importance import get_feature_importance
+from app.ml.model_metrics import get_model_metrics_summary
 from app.models.user import User
 from app.schemas.ml_prediction import (
     SymptomRiskPredictionRequest,
     SymptomRiskPredictionResponse,
-    FeatureImportanceResponse
+    FeatureImportanceResponse,
+    ModelMetricsResponse
 )
 
 router = APIRouter(
@@ -18,6 +20,7 @@ router = APIRouter(
 )
 
 MODEL_PATH = Path("app/ml/saved_models/symptom_risk_model.joblib")
+METRICS_PATH = Path("app/ml/saved_models/model_metrics.json")
 
 
 @router.post("/predict-symptom-risk", response_model=SymptomRiskPredictionResponse)
@@ -79,4 +82,26 @@ def feature_importance_endpoint(
         raise HTTPException(
             status_code=500,
             detail=f"Feature importance calculation failed: {str(error)}"
+        )
+
+
+@router.get("/model-metrics", response_model=ModelMetricsResponse)
+def model_metrics_endpoint(
+    current_user: User = Depends(get_current_user)
+):
+    if not METRICS_PATH.exists():
+        raise HTTPException(
+            status_code=500,
+            detail="Model metrics file not found. Run app/ml/train_model.py first."
+        )
+
+    try:
+        return get_model_metrics_summary(
+            metrics_path=METRICS_PATH
+        )
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Loading model metrics failed: {str(error)}"
         )

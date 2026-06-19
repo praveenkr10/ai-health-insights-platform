@@ -1,3 +1,5 @@
+from typing import Optional
+
 from pydantic import BaseModel, Field
 
 
@@ -39,3 +41,14 @@ class FeatureImportanceItem(BaseModel):
 class FeatureImportanceResponse(BaseModel):
     model_name: str
     top_features: list[FeatureImportanceItem]
+
+
+class ModelMetricsResponse(BaseModel):
+    model_type: str
+    dataset_type: str
+    accuracy: Optional[float]
+    precision: Optional[float]
+    recall: Optional[float]
+    f1_score: Optional[float]
+    roc_auc: Optional[float]
+    note: str
