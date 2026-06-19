@@ -34,3 +34,23 @@ class SleepSymptomPattern(BaseModel):
     average_symptom_severity_on_low_sleep_days: Optional[float]
     most_common_symptom_on_low_sleep_days: Optional[str]
     insight: str
+
+
+class LifestyleSymptomPattern(BaseModel):
+    total_lifestyle_logs: int
+    total_symptom_logs: int
+
+    high_stress_days: int
+    symptoms_on_high_stress_days: int
+
+    high_screen_time_days: int
+    symptoms_on_high_screen_time_days: int
+
+    low_water_days: int
+    symptoms_on_low_water_days: int
+
+    high_caffeine_days: int
+    symptoms_on_high_caffeine_days: int
+
+    most_common_symptom_on_lifestyle_risk_days: Optional[str]
+    insight: str

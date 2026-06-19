@@ -1,4 +1,5 @@
 from collections import Counter
+
 from fastapi import APIRouter, Depends
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -14,7 +15,8 @@ from app.models.activity import ActivityLog
 from app.schemas.analytics import (
     AnalyticsSummary,
     SymptomFrequencyItem,
-    SleepSymptomPattern
+    SleepSymptomPattern,
+    LifestyleSymptomPattern
 )
 from app.api.users import get_current_user
 
@@ -29,41 +31,12 @@ def get_analytics_summary(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    total_symptom_logs = (
-        db.query(SymptomLog)
-        .filter(SymptomLog.user_id == current_user.id)
-        .count()
-    )
-
-    total_sleep_logs = (
-        db.query(SleepLog)
-        .filter(SleepLog.user_id == current_user.id)
-        .count()
-    )
-
-    total_food_logs = (
-        db.query(FoodLog)
-        .filter(FoodLog.user_id == current_user.id)
-        .count()
-    )
-
-    total_lifestyle_logs = (
-        db.query(LifestyleLog)
-        .filter(LifestyleLog.user_id == current_user.id)
-        .count()
-    )
-
-    total_medication_logs = (
-        db.query(MedicationLog)
-        .filter(MedicationLog.user_id == current_user.id)
-        .count()
-    )
-
-    total_activity_logs = (
-        db.query(ActivityLog)
-        .filter(ActivityLog.user_id == current_user.id)
-        .count()
-    )
+    total_symptom_logs = db.query(SymptomLog).filter(SymptomLog.user_id == current_user.id).count()
+    total_sleep_logs = db.query(SleepLog).filter(SleepLog.user_id == current_user.id).count()
+    total_food_logs = db.query(FoodLog).filter(FoodLog.user_id == current_user.id).count()
+    total_lifestyle_logs = db.query(LifestyleLog).filter(LifestyleLog.user_id == current_user.id).count()
+    total_medication_logs = db.query(MedicationLog).filter(MedicationLog.user_id == current_user.id).count()
+    total_activity_logs = db.query(ActivityLog).filter(ActivityLog.user_id == current_user.id).count()
 
     average_sleep_hours = (
         db.query(func.avg(SleepLog.hours))
@@ -145,17 +118,8 @@ def get_sleep_symptom_pattern(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    sleep_logs = (
-        db.query(SleepLog)
-        .filter(SleepLog.user_id == current_user.id)
-        .all()
-    )
-
-    symptom_logs = (
-        db.query(SymptomLog)
-        .filter(SymptomLog.user_id == current_user.id)
-        .all()
-    )
+    sleep_logs = db.query(SleepLog).filter(SleepLog.user_id == current_user.id).all()
+    symptom_logs = db.query(SymptomLog).filter(SymptomLog.user_id == current_user.id).all()
 
     low_sleep_dates = set()
 
@@ -169,15 +133,8 @@ def get_sleep_symptom_pattern(
         if symptom_log.timestamp.date() in low_sleep_dates:
             symptoms_on_low_sleep_days.append(symptom_log)
 
-    symptom_names = [
-        symptom.symptom_name
-        for symptom in symptoms_on_low_sleep_days
-    ]
-
-    severities = [
-        symptom.severity
-        for symptom in symptoms_on_low_sleep_days
-    ]
+    symptom_names = [symptom.symptom_name for symptom in symptoms_on_low_sleep_days]
+    severities = [symptom.severity for symptom in symptoms_on_low_sleep_days]
 
     most_common_symptom = None
 
@@ -206,5 +163,99 @@ def get_sleep_symptom_pattern(
         symptom_logs_on_low_sleep_days=len(symptoms_on_low_sleep_days),
         average_symptom_severity_on_low_sleep_days=average_severity,
         most_common_symptom_on_low_sleep_days=most_common_symptom,
+        insight=insight
+    )
+
+
+@router.get("/lifestyle-symptom-pattern", response_model=LifestyleSymptomPattern)
+def get_lifestyle_symptom_pattern(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    lifestyle_logs = db.query(LifestyleLog).filter(LifestyleLog.user_id == current_user.id).all()
+    symptom_logs = db.query(SymptomLog).filter(SymptomLog.user_id == current_user.id).all()
+
+    high_stress_dates = set()
+    high_screen_time_dates = set()
+    low_water_dates = set()
+    high_caffeine_dates = set()
+
+    for log in lifestyle_logs:
+        if log.stress_level is not None and log.stress_level >= 7:
+            high_stress_dates.add(log.log_date)
+
+        if log.screen_time_hours is not None and log.screen_time_hours >= 8:
+            high_screen_time_dates.add(log.log_date)
+
+        if log.water_intake_litres is not None and log.water_intake_litres <= 1.5:
+            low_water_dates.add(log.log_date)
+
+        if log.caffeine_cups is not None and log.caffeine_cups >= 3:
+            high_caffeine_dates.add(log.log_date)
+
+    symptoms_on_high_stress_days = []
+    symptoms_on_high_screen_time_days = []
+    symptoms_on_low_water_days = []
+    symptoms_on_high_caffeine_days = []
+    symptoms_on_any_lifestyle_risk_day = []
+
+    lifestyle_risk_dates = (
+        high_stress_dates
+        | high_screen_time_dates
+        | low_water_dates
+        | high_caffeine_dates
+    )
+
+    for symptom in symptom_logs:
+        symptom_date = symptom.timestamp.date()
+
+        if symptom_date in high_stress_dates:
+            symptoms_on_high_stress_days.append(symptom)
+
+        if symptom_date in high_screen_time_dates:
+            symptoms_on_high_screen_time_days.append(symptom)
+
+        if symptom_date in low_water_dates:
+            symptoms_on_low_water_days.append(symptom)
+
+        if symptom_date in high_caffeine_dates:
+            symptoms_on_high_caffeine_days.append(symptom)
+
+        if symptom_date in lifestyle_risk_dates:
+            symptoms_on_any_lifestyle_risk_day.append(symptom)
+
+    symptom_names = [
+        symptom.symptom_name
+        for symptom in symptoms_on_any_lifestyle_risk_day
+    ]
+
+    most_common_symptom = None
+
+    if symptom_names:
+        most_common_symptom = Counter(symptom_names).most_common(1)[0][0]
+
+    if not lifestyle_logs:
+        insight = "No lifestyle logs available yet. Add lifestyle data to generate lifestyle-related insights."
+    elif not symptoms_on_any_lifestyle_risk_day:
+        insight = "No symptoms were found on high-risk lifestyle days yet."
+    else:
+        insight = (
+            f"{len(symptoms_on_any_lifestyle_risk_day)} symptom log(s) were found on days "
+            f"with high stress, high screen time, low water intake, or high caffeine. "
+            f"The most common symptom was {most_common_symptom}."
+        )
+
+    return LifestyleSymptomPattern(
+        total_lifestyle_logs=len(lifestyle_logs),
+        total_symptom_logs=len(symptom_logs),
+        high_stress_days=len(high_stress_dates),
+        symptoms_on_high_stress_days=len(symptoms_on_high_stress_days),
+        high_screen_time_days=len(high_screen_time_dates),
+        symptoms_on_high_screen_time_days=len(symptoms_on_high_screen_time_days),
+        low_water_days=len(low_water_dates),
+        symptoms_on_low_water_days=len(symptoms_on_low_water_days),
+        high_caffeine_days=len(high_caffeine_dates),
+        symptoms_on_high_caffeine_days=len(symptoms_on_high_caffeine_days),
+        most_common_symptom_on_lifestyle_risk_days=most_common_symptom,
         insight=insight
     )
