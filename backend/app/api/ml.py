@@ -1,0 +1,57 @@
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.api.users import get_current_user
+from app.ml.predict import predict_symptom_risk
+from app.models.user import User
+from app.schemas.ml_prediction import (
+    SymptomRiskPredictionRequest,
+    SymptomRiskPredictionResponse
+)
+
+router = APIRouter(
+    prefix="/ml",
+    tags=["Machine Learning"]
+)
+
+MODEL_PATH = Path("app/ml/saved_models/symptom_risk_model.joblib")
+
+
+@router.post("/predict-symptom-risk", response_model=SymptomRiskPredictionResponse)
+def predict_symptom_risk_endpoint(
+    request: SymptomRiskPredictionRequest,
+    current_user: User = Depends(get_current_user)
+):
+    if not MODEL_PATH.exists():
+        raise HTTPException(
+            status_code=500,
+            detail="Trained ML model not found. Run app/ml/train_model.py first."
+        )
+
+    input_data = {
+        "symptom_name": request.symptom_name,
+        "sleep_hours": request.sleep_hours,
+        "sleep_quality": request.sleep_quality,
+        "stress_level": request.stress_level,
+        "water_intake_litres": request.water_intake_litres,
+        "screen_time_hours": request.screen_time_hours,
+        "caffeine_cups": request.caffeine_cups,
+        "exercise_minutes": request.exercise_minutes,
+        "work_hours": request.work_hours,
+        "travel_minutes": request.travel_minutes
+    }
+
+    try:
+        result = predict_symptom_risk(
+            input_data=input_data,
+            model_path=MODEL_PATH
+        )
+
+        return result
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Prediction failed: {str(error)}"
+        )

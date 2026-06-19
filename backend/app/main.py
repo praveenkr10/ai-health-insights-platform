@@ -18,7 +18,8 @@ from app.api import (
     lifestyle as lifestyle_api,
     medication as medication_api,
     activity as activity_api,
-    analytics as analytics_api
+    analytics as analytics_api,
+    ml as ml_api
 )
 
 Base.metadata.create_all(bind=engine)
@@ -37,6 +38,7 @@ app.include_router(lifestyle_api.router)
 app.include_router(medication_api.router)
 app.include_router(activity_api.router)
 app.include_router(analytics_api.router)
+app.include_router(ml_api.router)
 
 
 @app.get("/")
