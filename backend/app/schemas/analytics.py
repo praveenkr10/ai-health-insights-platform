@@ -25,3 +25,12 @@ class SymptomFrequencyItem(BaseModel):
     count: int
     average_severity: Optional[float]
     latest_timestamp: Optional[datetime]
+
+
+class SleepSymptomPattern(BaseModel):
+    total_sleep_logs: int
+    low_sleep_days: int
+    symptom_logs_on_low_sleep_days: int
+    average_symptom_severity_on_low_sleep_days: Optional[float]
+    most_common_symptom_on_low_sleep_days: Optional[str]
+    insight: str

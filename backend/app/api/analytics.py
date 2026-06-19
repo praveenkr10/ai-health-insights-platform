@@ -1,3 +1,4 @@
+from collections import Counter
 from fastapi import APIRouter, Depends
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -10,7 +11,11 @@ from app.models.food import FoodLog
 from app.models.lifestyle import LifestyleLog
 from app.models.medication import MedicationLog
 from app.models.activity import ActivityLog
-from app.schemas.analytics import AnalyticsSummary, SymptomFrequencyItem
+from app.schemas.analytics import (
+    AnalyticsSummary,
+    SymptomFrequencyItem,
+    SleepSymptomPattern
+)
 from app.api.users import get_current_user
 
 router = APIRouter(
@@ -133,3 +138,73 @@ def get_symptom_frequency(
         )
         for row in results
     ]
+
+
+@router.get("/sleep-symptom-pattern", response_model=SleepSymptomPattern)
+def get_sleep_symptom_pattern(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    sleep_logs = (
+        db.query(SleepLog)
+        .filter(SleepLog.user_id == current_user.id)
+        .all()
+    )
+
+    symptom_logs = (
+        db.query(SymptomLog)
+        .filter(SymptomLog.user_id == current_user.id)
+        .all()
+    )
+
+    low_sleep_dates = set()
+
+    for sleep_log in sleep_logs:
+        if sleep_log.hours < 6:
+            low_sleep_dates.add(sleep_log.timestamp.date())
+
+    symptoms_on_low_sleep_days = []
+
+    for symptom_log in symptom_logs:
+        if symptom_log.timestamp.date() in low_sleep_dates:
+            symptoms_on_low_sleep_days.append(symptom_log)
+
+    symptom_names = [
+        symptom.symptom_name
+        for symptom in symptoms_on_low_sleep_days
+    ]
+
+    severities = [
+        symptom.severity
+        for symptom in symptoms_on_low_sleep_days
+    ]
+
+    most_common_symptom = None
+
+    if symptom_names:
+        most_common_symptom = Counter(symptom_names).most_common(1)[0][0]
+
+    average_severity = None
+
+    if severities:
+        average_severity = round(sum(severities) / len(severities), 2)
+
+    if not sleep_logs:
+        insight = "No sleep logs available yet. Add sleep data to generate sleep-related insights."
+    elif not symptoms_on_low_sleep_days:
+        insight = "No symptom logs were found on low-sleep days yet."
+    else:
+        insight = (
+            f"{len(symptoms_on_low_sleep_days)} symptom log(s) were found on days "
+            f"where sleep was less than 6 hours. The most common symptom was "
+            f"{most_common_symptom}."
+        )
+
+    return SleepSymptomPattern(
+        total_sleep_logs=len(sleep_logs),
+        low_sleep_days=len(low_sleep_dates),
+        symptom_logs_on_low_sleep_days=len(symptoms_on_low_sleep_days),
+        average_symptom_severity_on_low_sleep_days=average_severity,
+        most_common_symptom_on_low_sleep_days=most_common_symptom,
+        insight=insight
+    )
