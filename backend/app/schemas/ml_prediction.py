@@ -22,3 +22,13 @@ class SymptomRiskPredictionResponse(BaseModel):
     risk_percentage: float
     risk_level: str
     explanation: str
+
+
+class FeatureImportanceItem(BaseModel):
+    feature: str
+    importance: float
+
+
+class FeatureImportanceResponse(BaseModel):
+    model_name: str
+    top_features: list[FeatureImportanceItem]

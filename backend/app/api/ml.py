@@ -4,10 +4,12 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.api.users import get_current_user
 from app.ml.predict import predict_symptom_risk
+from app.ml.feature_importance import get_feature_importance
 from app.models.user import User
 from app.schemas.ml_prediction import (
     SymptomRiskPredictionRequest,
-    SymptomRiskPredictionResponse
+    SymptomRiskPredictionResponse,
+    FeatureImportanceResponse
 )
 
 router = APIRouter(
@@ -54,4 +56,27 @@ def predict_symptom_risk_endpoint(
         raise HTTPException(
             status_code=500,
             detail=f"Prediction failed: {str(error)}"
+        )
+
+
+@router.get("/feature-importance", response_model=FeatureImportanceResponse)
+def feature_importance_endpoint(
+    current_user: User = Depends(get_current_user)
+):
+    if not MODEL_PATH.exists():
+        raise HTTPException(
+            status_code=500,
+            detail="Trained ML model not found. Run app/ml/train_model.py first."
+        )
+
+    try:
+        return get_feature_importance(
+            model_path=MODEL_PATH,
+            top_n=10
+        )
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Feature importance calculation failed: {str(error)}"
         )
