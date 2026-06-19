@@ -15,12 +15,19 @@ class SymptomRiskPredictionRequest(BaseModel):
     travel_minutes: int = Field(ge=0, le=1440)
 
 
+class RiskFactorItem(BaseModel):
+    factor: str
+    value: float
+    reason: str
+
+
 class SymptomRiskPredictionResponse(BaseModel):
     symptom_name: str
     symptom_occurred_prediction: int
     risk_probability: float
     risk_percentage: float
     risk_level: str
+    top_risk_factors: list[RiskFactorItem]
     explanation: str
 
 
