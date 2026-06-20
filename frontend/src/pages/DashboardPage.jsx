@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiClient } from "../api/client";
+import AnalyticsDetailsSection from "../components/AnalyticsDetailsSection";
 import MLPredictionSection from "../components/MLPredictionSection";
 
 function DashboardPage() {
@@ -358,7 +359,9 @@ function DashboardPage() {
         </div>
       </section>
 
-            <MLPredictionSection />
+            <AnalyticsDetailsSection />
+
+      <MLPredictionSection />
 
       <section className="dashboard-grid">
         <div>
