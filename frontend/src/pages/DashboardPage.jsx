@@ -8,6 +8,7 @@ function DashboardPage() {
   const [user, setUser] = useState(null);
   const [symptoms, setSymptoms] = useState([]);
   const [sleepLogs, setSleepLogs] = useState([]);
+  const [analyticsSummary, setAnalyticsSummary] = useState(null);
   const [status, setStatus] = useState("Loading dashboard...");
   const [error, setError] = useState("");
 
@@ -57,13 +58,23 @@ function DashboardPage() {
     setSleepLogs(response.data);
   };
 
+  const fetchAnalyticsSummary = async () => {
+    const response = await apiClient.get("/analytics/summary");
+    setAnalyticsSummary(response.data);
+  };
+
+  const refreshDashboardData = async () => {
+    await fetchSymptoms();
+    await fetchSleepLogs();
+    await fetchAnalyticsSummary();
+  };
+
   const loadDashboard = async () => {
     try {
       setError("");
 
       await fetchCurrentUser();
-      await fetchSymptoms();
-      await fetchSleepLogs();
+      await refreshDashboardData();
 
       setStatus("Dashboard loaded successfully");
     } catch (error) {
@@ -91,7 +102,7 @@ function DashboardPage() {
         notes: "",
       });
 
-      await fetchSymptoms();
+      await refreshDashboardData();
       setStatus("Symptom log added successfully");
     } catch (error) {
       setError("Could not create symptom log. Check the form and backend connection.");
@@ -117,7 +128,7 @@ function DashboardPage() {
         notes: "",
       });
 
-      await fetchSleepLogs();
+      await refreshDashboardData();
       setStatus("Sleep log added successfully");
     } catch (error) {
       setError("Could not create sleep log. Check the form and backend connection.");
@@ -145,6 +156,62 @@ function DashboardPage() {
           <h2>Logged-in User</h2>
           <p><strong>Name:</strong> {user.name}</p>
           <p><strong>Email:</strong> {user.email}</p>
+        </section>
+      )}
+
+      {analyticsSummary && (
+        <section className="dashboard-section">
+          <div className="section-header">
+            <p className="badge">Analytics Summary</p>
+            <h2>Your Health Overview</h2>
+            <p>Live summary from your health logs.</p>
+          </div>
+
+          <div className="summary-grid">
+            <div className="summary-card">
+              <span>Total Symptoms</span>
+              <strong>{analyticsSummary.total_symptom_logs}</strong>
+            </div>
+
+            <div className="summary-card">
+              <span>Total Sleep Logs</span>
+              <strong>{analyticsSummary.total_sleep_logs}</strong>
+            </div>
+
+            <div className="summary-card">
+              <span>Average Sleep</span>
+              <strong>
+                {analyticsSummary.average_sleep_hours !== null
+                  ? `${analyticsSummary.average_sleep_hours} hrs`
+                  : "N/A"}
+              </strong>
+            </div>
+
+            <div className="summary-card">
+              <span>Average Stress</span>
+              <strong>
+                {analyticsSummary.average_stress_level !== null
+                  ? analyticsSummary.average_stress_level
+                  : "N/A"}
+              </strong>
+            </div>
+
+            <div className="summary-card">
+              <span>Average Screen Time</span>
+              <strong>
+                {analyticsSummary.average_screen_time_hours !== null
+                  ? `${analyticsSummary.average_screen_time_hours} hrs`
+                  : "N/A"}
+              </strong>
+            </div>
+
+            <div className="summary-card">
+              <span>Most Recent Symptom</span>
+              <strong>
+                {analyticsSummary.most_recent_symptom || "N/A"}
+              </strong>
+            </div>
+          </div>
         </section>
       )}
 
@@ -297,7 +364,7 @@ function DashboardPage() {
         </div>
 
         <div>
-          <h3>Analytics</h3>
+          <h3>Advanced Analytics</h3>
           <p>Upcoming: symptom frequency and lifestyle pattern charts.</p>
         </div>
 
