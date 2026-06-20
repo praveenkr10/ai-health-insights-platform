@@ -120,3 +120,7 @@ Go to the backend folder:
 
 ```bash
 cd backend
+
+## Additional Documentation
+
+- [API Examples](docs/API_EXAMPLES.md)
