@@ -1,20 +1,40 @@
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
 venv/
+.venv/
+env/
+
+# Environment variables
 .env
+.env.local
 
-# VS Code
-.vscode/
+# Database files
+*.db
+*.sqlite
+*.sqlite3
 
-# OS files
+# macOS
 .DS_Store
 
-# Node / React later
-node_modules/
-dist/
-build/
+# IDE/editor
+.vscode/
+.idea/
 
-# Database
-*.db
+# Logs
+*.log
 
+# Generated ML files
+backend/app/ml/data/
+backend/app/ml/saved_models/*.joblib
+backend/app/ml/saved_models/*.pkl
+
+# Keep metrics optional/generated
+backend/app/ml/saved_models/model_metrics.json
