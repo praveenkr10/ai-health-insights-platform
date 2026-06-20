@@ -110,3 +110,103 @@ def test_create_and_list_symptom_log():
 
     assert isinstance(symptoms, list)
     assert len(symptoms) >= 1
+
+
+def test_ml_predict_symptom_risk_endpoint():
+    _, token = create_test_user()
+
+    prediction_payload = {
+        "symptom_name": "Headache",
+        "sleep_hours": 5,
+        "sleep_quality": 2,
+        "stress_level": 8,
+        "water_intake_litres": 1.2,
+        "screen_time_hours": 9,
+        "caffeine_cups": 3,
+        "exercise_minutes": 0,
+        "work_hours": 8,
+        "travel_minutes": 60
+    }
+
+    response = client.post(
+        "/ml/predict-symptom-risk",
+        json=prediction_payload,
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
+    )
+
+    assert response.status_code in [200, 500]
+
+    data = response.json()
+
+    if response.status_code == 200:
+        assert data["symptom_name"] == "Headache"
+        assert "symptom_occurred_prediction" in data
+        assert "risk_probability" in data
+        assert "risk_percentage" in data
+        assert "risk_level" in data
+        assert "top_risk_factors" in data
+        assert "explanation" in data
+        assert isinstance(data["top_risk_factors"], list)
+
+    if response.status_code == 500:
+        assert "detail" in data
+        assert "model" in data["detail"].lower()
+
+
+def test_ml_feature_importance_endpoint():
+    _, token = create_test_user()
+
+    response = client.get(
+        "/ml/feature-importance",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
+    )
+
+    assert response.status_code in [200, 500]
+
+    data = response.json()
+
+    if response.status_code == 200:
+        assert "model_name" in data
+        assert "top_features" in data
+        assert isinstance(data["top_features"], list)
+
+        if len(data["top_features"]) > 0:
+            assert "feature" in data["top_features"][0]
+            assert "importance" in data["top_features"][0]
+
+    if response.status_code == 500:
+        assert "detail" in data
+        assert "model" in data["detail"].lower()
+
+
+def test_ml_model_metrics_endpoint():
+    _, token = create_test_user()
+
+    response = client.get(
+        "/ml/model-metrics",
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
+    )
+
+    assert response.status_code in [200, 500]
+
+    data = response.json()
+
+    if response.status_code == 200:
+        assert data["model_type"] == "RandomForestClassifier"
+        assert data["dataset_type"] == "Synthetic health data"
+        assert "accuracy" in data
+        assert "precision" in data
+        assert "recall" in data
+        assert "f1_score" in data
+        assert "roc_auc" in data
+        assert "note" in data
+
+    if response.status_code == 500:
+        assert "detail" in data
+        assert "metrics" in data["detail"].lower()
