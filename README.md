@@ -142,3 +142,7 @@ cd backend
 
 - [Project Summary](docs/PROJECT_SUMMARY.md)
 - [Final QA Checklist](docs/FINAL_QA_CHECKLIST.md)
+
+## Resume and GitHub Text
+
+- [Resume and GitHub Text](docs/RESUME_GITHUB_TEXT.md)
