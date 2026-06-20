@@ -133,3 +133,7 @@ cd backend
 ## Docker Documentation
 
 - [Docker Setup](docs/DOCKER.md)
+
+## Database Documentation
+
+- [PostgreSQL Configuration](docs/POSTGRESQL.md)
