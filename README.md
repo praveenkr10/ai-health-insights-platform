@@ -124,3 +124,8 @@ cd backend
 ## Additional Documentation
 
 - [API Examples](docs/API_EXAMPLES.md)
+
+## Engineering Documentation
+
+- [Project Structure](docs/PROJECT_STRUCTURE.md)
+- [Development Notes](docs/DEVELOPMENT_NOTES.md)
