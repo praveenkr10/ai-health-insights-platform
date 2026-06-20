@@ -129,3 +129,7 @@ cd backend
 
 - [Project Structure](docs/PROJECT_STRUCTURE.md)
 - [Development Notes](docs/DEVELOPMENT_NOTES.md)
+
+## Docker Documentation
+
+- [Docker Setup](docs/DOCKER.md)

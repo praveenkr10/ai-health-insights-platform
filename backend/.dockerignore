@@ -1,0 +1,13 @@
+venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+*.pyd
+.env
+health_insights.db
+app/ml/data/
+app/ml/saved_models/*.joblib
+app/ml/saved_models/*.pkl
+app/ml/saved_models/model_metrics.json
+.DS_Store
