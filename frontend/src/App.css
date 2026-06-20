@@ -298,3 +298,7 @@ button:disabled {
     align-items: flex-start;
   }
 }
+
+.dashboard-error {
+  margin-top: 24px;
+}

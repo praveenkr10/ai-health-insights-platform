@@ -7,12 +7,19 @@ function DashboardPage() {
 
   const [user, setUser] = useState(null);
   const [symptoms, setSymptoms] = useState([]);
+  const [sleepLogs, setSleepLogs] = useState([]);
   const [status, setStatus] = useState("Loading dashboard...");
   const [error, setError] = useState("");
 
   const [symptomForm, setSymptomForm] = useState({
     symptom_name: "",
     severity: 5,
+    notes: "",
+  });
+
+  const [sleepForm, setSleepForm] = useState({
+    hours: 7,
+    quality: 3,
     notes: "",
   });
 
@@ -28,6 +35,13 @@ function DashboardPage() {
     });
   };
 
+  const updateSleepField = (event) => {
+    setSleepForm({
+      ...sleepForm,
+      [event.target.name]: event.target.value,
+    });
+  };
+
   const fetchCurrentUser = async () => {
     const response = await apiClient.get("/users/me");
     setUser(response.data);
@@ -38,12 +52,18 @@ function DashboardPage() {
     setSymptoms(response.data);
   };
 
+  const fetchSleepLogs = async () => {
+    const response = await apiClient.get("/sleep/");
+    setSleepLogs(response.data);
+  };
+
   const loadDashboard = async () => {
     try {
       setError("");
 
       await fetchCurrentUser();
       await fetchSymptoms();
+      await fetchSleepLogs();
 
       setStatus("Dashboard loaded successfully");
     } catch (error) {
@@ -78,6 +98,32 @@ function DashboardPage() {
     }
   };
 
+  const createSleepLog = async (event) => {
+    event.preventDefault();
+    setError("");
+
+    try {
+      const payload = {
+        hours: Number(sleepForm.hours),
+        quality: Number(sleepForm.quality),
+        notes: sleepForm.notes,
+      };
+
+      await apiClient.post("/sleep/", payload);
+
+      setSleepForm({
+        hours: 7,
+        quality: 3,
+        notes: "",
+      });
+
+      await fetchSleepLogs();
+      setStatus("Sleep log added successfully");
+    } catch (error) {
+      setError("Could not create sleep log. Check the form and backend connection.");
+    }
+  };
+
   useEffect(() => {
     loadDashboard();
   }, []);
@@ -102,13 +148,13 @@ function DashboardPage() {
         </section>
       )}
 
+      {error && <p className="error-message dashboard-error">{error}</p>}
+
       <section className="dashboard-section">
         <div className="section-header">
-          <div>
-            <p className="badge">Health Logging</p>
-            <h2>Symptom Logs</h2>
-            <p>Add symptoms and view your previous entries.</p>
-          </div>
+          <p className="badge">Health Logging</p>
+          <h2>Symptom Logs</h2>
+          <p>Add symptoms and view your previous entries.</p>
         </div>
 
         <form onSubmit={createSymptom} className="log-form">
@@ -148,8 +194,6 @@ function DashboardPage() {
             />
           </label>
 
-          {error && <p className="error-message">{error}</p>}
-
           <button type="submit">Add Symptom Log</button>
         </form>
 
@@ -175,10 +219,81 @@ function DashboardPage() {
         </div>
       </section>
 
+      <section className="dashboard-section">
+        <div className="section-header">
+          <p className="badge">Sleep Tracking</p>
+          <h2>Sleep Logs</h2>
+          <p>Add sleep duration, quality, and notes.</p>
+        </div>
+
+        <form onSubmit={createSleepLog} className="log-form">
+          <label>
+            Sleep Hours
+            <input
+              name="hours"
+              type="number"
+              min="0"
+              max="24"
+              step="0.5"
+              value={sleepForm.hours}
+              onChange={updateSleepField}
+              required
+            />
+          </label>
+
+          <label>
+            Sleep Quality
+            <input
+              name="quality"
+              type="number"
+              min="1"
+              max="5"
+              value={sleepForm.quality}
+              onChange={updateSleepField}
+              required
+            />
+          </label>
+
+          <label>
+            Notes
+            <textarea
+              name="notes"
+              placeholder="Example: Poor sleep due to stress"
+              value={sleepForm.notes}
+              onChange={updateSleepField}
+              rows="4"
+            />
+          </label>
+
+          <button type="submit">Add Sleep Log</button>
+        </form>
+
+        <div className="log-list">
+          <h3>Your Sleep Logs</h3>
+
+          {sleepLogs.length === 0 ? (
+            <p>No sleep logs yet.</p>
+          ) : (
+            sleepLogs.map((sleep) => (
+              <article key={sleep.id} className="log-item">
+                <div>
+                  <h4>{sleep.hours} hours</h4>
+                  <p>{sleep.notes || "No notes added"}</p>
+                </div>
+
+                <span className="severity-pill">
+                  Quality {sleep.quality}/5
+                </span>
+              </article>
+            ))
+          )}
+        </div>
+      </section>
+
       <section className="dashboard-grid">
         <div>
-          <h3>Sleep Logging</h3>
-          <p>Upcoming: add and view sleep logs.</p>
+          <h3>Food & Lifestyle</h3>
+          <p>Upcoming: food and lifestyle logging forms.</p>
         </div>
 
         <div>
