@@ -38,3 +38,9 @@ backend/app/ml/saved_models/*.pkl
 
 # Keep metrics optional/generated
 backend/app/ml/saved_models/model_metrics.json
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local

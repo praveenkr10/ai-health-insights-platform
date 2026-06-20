@@ -137,3 +137,8 @@ cd backend
 ## Database Documentation
 
 - [PostgreSQL Configuration](docs/POSTGRESQL.md)
+
+## Final Project Documentation
+
+- [Project Summary](docs/PROJECT_SUMMARY.md)
+- [Final QA Checklist](docs/FINAL_QA_CHECKLIST.md)
